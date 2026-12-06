@@ -4,13 +4,7 @@ import userModel from "../models/user.module.js";
 // get active chats
 const getActiveChats = async (req, res) => {
   try {
-    if (!req.body) {
-      return res.status(400).json({
-        success: false,
-        messgae: "body required",
-      });
-    }
-    const { id } = req.body;
+    const { id } = req.params;
     if (!id) {
       return res.status(400).json({
         success: false,
@@ -47,13 +41,7 @@ const getActiveChats = async (req, res) => {
 // get archived chats
 const getArchivedChats = async (req, res) => {
   try {
-    if (!req.body) {
-      return res.status(400).json({
-        success: false,
-        messgae: "body required",
-      });
-    }
-    const { id } = req.body;
+    const { id } = req.params;
     if (!id) {
       return res.status(400).json({
         success: false,
@@ -143,7 +131,6 @@ const getChat = async (req, res) => {
 
     const { chatId } = req.params;
 
-   
     const chat = await chatModel.findById(chatId);
     if (!chat) {
       return res.status(400).json({
@@ -153,7 +140,7 @@ const getChat = async (req, res) => {
     }
 
     const chatConversations = await conversationModel.find({
-      userId:chat.userId,
+      userId: chat.userId,
       chatId,
     });
 
