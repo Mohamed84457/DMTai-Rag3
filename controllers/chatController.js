@@ -156,5 +156,121 @@ const getChat = async (req, res) => {
     });
   }
 };
+// delete chat
+const deleteChat = async (req, res) => {
+  try {
+    if (!req.body) {
+      return res.status(400).json({
+        success: false,
+        message: "body required",
+      });
+    }
+    const { chatId } = req.params;
 
-export { getActiveChats, getArchivedChats, getChat, toggleChat };
+    const { userId } = req.body;
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        message: "userId required",
+      });
+    }
+
+    const user = await userModel.findOne({
+      id: userId,
+    });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "user not found",
+      });
+    }
+
+    const chat = await chatModel.findOne({
+      _id: chatId,
+      userId: user._id,
+    });
+
+    if (!chat) {
+      return res.status(404).json({
+        success: false,
+        message: "chat not found",
+      });
+    }
+
+    await chatModel.findByIdAndDelete(chatId);
+
+    return res.status(204).json({});
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({
+      success: false,
+      message: "internal server error",
+    });
+  }
+};
+
+// change name of chat
+const changeChatName = async (req, res) => {
+  try {
+    if (!req.body) {
+      return res.status(400).json({
+        success: false,
+        message: "body required",
+      });
+    }
+    const { chatId } = req.params;
+    const { userId, title } = req.body;
+
+    if (!userId || !title) {
+      return res.status(400).json({
+        success: false,
+        message: "userId & title required",
+      });
+    }
+
+    const user = await userModel.findOne({
+      id: userId,
+    });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "user not found",
+      });
+    }
+
+    const chat = await chatModel.findOne({
+      _id: chatId,
+      userId: user._id,
+    });
+
+    if (!chat) {
+      return res.status(404).json({
+        success: false,
+        message: "chat not found",
+      });
+    }
+
+    chat.title = title;
+    await chat.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "chat update success",
+      chat: chat,
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({
+      success: false,
+      message: "internal server error",
+    });
+  }
+};
+export {
+  getActiveChats,
+  getArchivedChats,
+  getChat,
+  toggleChat,
+  deleteChat,
+  changeChatName,
+};
