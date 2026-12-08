@@ -122,12 +122,7 @@ const toggleChat = async (req, res) => {
 
 const getChat = async (req, res) => {
   try {
-    if (!req.body) {
-      return res.status(400).json({
-        success: false,
-        messgae: "body required",
-      });
-    }
+    
 
     const { chatId } = req.params;
 
