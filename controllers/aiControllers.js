@@ -491,26 +491,41 @@ Be a genuinely useful general-purpose AI assistant integrated into Wasla.
 Answer general questions normally, explain Wasla using its actual documentation, follow official policies when applicable, and always prioritize accuracy over pretending to know everything.
 `;
 
-    const result = await generateAnswer(
-      question.trim(),
-      history,
-      SYSTEM_PROMPT,
-    );
+    try {
+      const result = await generateAnswer(
+        question.trim(),
+        history,
+        SYSTEM_PROMPT,
+      );
 
-    await conversationModel.create({
-      userId: user._id,
-      chatId: chatId ?? theChat._id,
-      content: result.answer,
-      sources: result.sources,
-      role: "assistant",
-    });
+      await conversationModel.create({
+        userId: user._id,
+        chatId: chatId ?? theChat._id,
+        content: result.answer,
+        sources: result.sources,
+        role: "assistant",
+      });
 
-    return res.status(200).json({
-      success: true,
-      chatId: theChat._id,
-      answer: result.answer,
-      sources: result.sources || [],
-    });
+      return res.status(200).json({
+        success: true,
+        chatId: theChat._id,
+        answer: result.answer,
+        sources: result.sources || [],
+      });
+    } catch (error) {
+      // Save assistant fails message
+      await conversationModel.create({
+        userId: user._id,
+        chatId: theChat._id,
+        content: "model is busy now please try again ",
+        role: "assistant",
+      });
+
+      return res.status(500).json({
+        success: false,
+        message: "model is busy now please try again later",
+      });
+    }
   } catch (error) {
     console.error("Chat error:", error);
 
@@ -519,6 +534,5 @@ Answer general questions normally, explain Wasla using its actual documentation,
     });
   }
 };
-
 
 export { chat };
